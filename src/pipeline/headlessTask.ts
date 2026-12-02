@@ -6,6 +6,7 @@ import { isQueueLockHeld } from "./lock";
 import { isProcessing, processPending } from "./queue";
 import { exitReasonLabel, exitReasons, isCharging } from "../../modules/karakeep-worker/src";
 import { getDb } from "../db/client";
+import { exportIdeasIfChanged } from "./ideaExport";
 import { notifyIfUpdateAvailable } from "../update/notify";
 
 /**
@@ -34,6 +35,19 @@ interface SessionData {
 }
 
 export async function runHeadlessSession(data: SessionData = {}): Promise<void> {
+  try {
+    await runSession(data);
+  } finally {
+    // La nuit, sur secteur, après l'analyse : les idées partent vers le
+    // dossier Proton Drive choisi, si quelque chose a changé.
+    if ((data.kind ?? "night") === "night" && isCharging()) {
+      const done = await exportIdeasIfChanged().catch((e: Error) => `Export des idées impossible : ${e.message}`);
+      if (done) await recordBackgroundRun(done).catch(() => undefined);
+    }
+  }
+}
+
+async function runSession(data: SessionData): Promise<void> {
   const kind = data.kind ?? "night";
   // Une correction publiée ne sert à rien tant qu'elle n'est pas installée.
   // Le jour seulement, et jamais plus de 20 s : la requête n'avait pas de

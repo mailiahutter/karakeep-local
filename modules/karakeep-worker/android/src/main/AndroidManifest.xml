@@ -28,6 +28,13 @@
   <!-- Mode Karakeep : passer en « Ne pas déranger », alarmes uniquement. -->
   <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+  <!-- Mode Karakeep : applications qui gardent internet sur secteur. Sans
+       cette déclaration, Android 11+ les cache à Karakeep et le VPN ne peut
+       pas les laisser passer. Voir KarakeepModeService.ON_POWER_APPS. -->
+  <queries>
+    <package android:name="me.proton.android.drive" />
+  </queries>
+
   <!-- Le bouton des réglages rapides : la permission est demandée par Android
        lui-même quand on l'ajoute au panneau. -->
   <application>

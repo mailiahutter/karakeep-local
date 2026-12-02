@@ -24,6 +24,13 @@ import {
 import { listTags } from "../../src/db/tags";
 import { backupAndShare, lastBackupAt } from "../../src/pipeline/backup";
 import {
+  chooseExportFolder,
+  exportIdeasIfChanged,
+  exportStatus,
+  folderLabel,
+  type ExportStatus,
+} from "../../src/pipeline/ideaExport";
+import {
   countBelow,
   getAutoAdjust,
   getThreshold,
@@ -163,6 +170,8 @@ export default function SettingsScreen() {
       <VerificationCard />
 
       <BackupCard />
+
+      <IdeaExportCard />
 
       <View>
         <SectionTitle>Bibliothèque</SectionTitle>
@@ -338,6 +347,81 @@ function BackupCard() {
           <Ionicons name="cloud-upload-outline" size={18} color={t.accentText} />
           <Text style={{ color: t.accentText, fontWeight: "700" }}>{busy ? "Préparation…" : "Sauvegarder"}</Text>
         </Pressable>
+      </Card>
+    </View>
+  );
+}
+
+/**
+ * Export automatique des idées vers un dossier Proton Drive, pour Claude
+ * (voir `src/pipeline/ideaExport.ts`).
+ */
+function IdeaExportCard() {
+  const t = useTheme();
+  const [status, setStatus] = useState<ExportStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const refresh = useCallback(() => void exportStatus().then(setStatus), []);
+  useFocusEffect(refresh);
+
+  const choose = async () => {
+    try {
+      if (await chooseExportFolder()) {
+        setBusy(true);
+        const msg = await exportIdeasIfChanged(true);
+        if (msg) Alert.alert("Export des idées", msg);
+      }
+    } catch (err) {
+      Alert.alert("Dossier non retenu", (err as Error).message);
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  const now = async () => {
+    setBusy(true);
+    try {
+      const msg = await exportIdeasIfChanged(true);
+      if (msg) Alert.alert("Export des idées", msg);
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  if (!status) return null;
+  return (
+    <View>
+      <SectionTitle>Export pour Claude</SectionTitle>
+      <Card>
+        <Text style={[styles.label, { color: t.text }]}>Idées vers Proton Drive</Text>
+        <Text style={[styles.hint, { color: t.textMuted }]}>
+          Chaque nuit, sur secteur, toutes tes idées (titre, lien, thème, tags, résumé, ta note) sont
+          écrites dans deux fichiers, karakeep-idees.json et karakeep-idees.md, seulement si quelque
+          chose a changé. Choisis un dossier de Proton Drive : Claude les lira sur le PC.
+        </Text>
+        <Text style={[styles.hint, { color: t.text }]}>
+          {status.dirUri ? `Dossier : ${folderLabel(status.dirUri)}` : "Aucun dossier choisi : pas d'export."}
+        </Text>
+        {status.last && (
+          <Text style={[styles.hint, { color: t.textFaint }]}>
+            {new Date(status.last.at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })} —{" "}
+            {status.last.message}
+          </Text>
+        )}
+        <Pressable
+          onPress={() => void choose()}
+          disabled={busy}
+          style={({ pressed }) => [styles.backupButton, { backgroundColor: t.accent, opacity: busy ? 0.5 : pressed ? 0.85 : 1 }]}
+        >
+          <Ionicons name="folder-open-outline" size={18} color={t.accentText} />
+          <Text style={{ color: t.accentText, fontWeight: "700" }}>
+            {busy ? "Export…" : status.dirUri ? "Changer de dossier" : "Choisir le dossier"}
+          </Text>
+        </Pressable>
+        {status.dirUri && (
+          <NavRow icon="sync-outline" label="Exporter maintenant" onPress={() => void now()} />
+        )}
       </Card>
     </View>
   );

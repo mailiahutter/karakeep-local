@@ -89,6 +89,22 @@ savoir avant de choisir :
   Réglages → « Retours sur l'IA » exporte les avis non encore transmis dans un
   fichier Markdown, via la feuille de partage d'Android. Rien ne quitte
   l'appareil sans cette action.
+- **Mode Karakeep et Proton Drive** : le mode coupe internet à toutes les
+  applications sauf Karakeep. Exception depuis la 3.9 : téléphone branché,
+  **Proton Drive** (`me.proton.android.drive`) garde internet pour
+  synchroniser les photos. Au branchement et au débranchement, le tunnel est
+  reconstruit avec ou sans lui. La liste est dans
+  `KarakeepModeService.ON_POWER_APPS` ; chaque paquet doit aussi figurer dans
+  les `<queries>` du manifeste du module, sinon Android 11+ le cache.
+- **Export pour Claude** : Réglages → « Export pour Claude » → choisir un
+  dossier de Proton Drive avec le sélecteur d'Android. Chaque nuit, sur
+  secteur, après l'analyse, toutes les idées y sont écrites — seulement si
+  quelque chose a changé — dans deux fichiers :
+  `karakeep-idees.json` (un objet par idée : `titre`, `lien`, `theme`,
+  `sous_theme`, `tags`, `resume`, `sujet`, `medias`, `note_simon`,
+  `passages_surlignes`, `favori`, `archive`, `ajoute_le`, `modifie_le`) et
+  `karakeep-idees.md` (le même contenu, groupé par thème). Les deux fichiers
+  sont remplacés à chaque export ; rien d'autre n'est touché dans le dossier.
 - **Recherche plein texte** sur le titre, la description et le contenu extrait,
   classée par pertinence (`bm25`), insensible aux accents.
 - **Tags** générés par le modèle embarqué, complétables et corrigeables à la
@@ -159,7 +175,7 @@ Les mises à jour suivantes passent par le bouton dans l'application.
 
 ```bash
 npm install
-npm test          # 43 tests, sans appareil ni émulateur
+npm test          # 230 tests, sans appareil ni émulateur
 npm run typecheck
 npm run android   # nécessite un SDK Android et un appareil connecté
 ```

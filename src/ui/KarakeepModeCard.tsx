@@ -60,7 +60,8 @@ export function KarakeepModeCard({ nightStart }: { nightStart: string }) {
         aux autres applications, appels entrants refusés (messagerie), SMS et
         notifications en silence jusqu'au matin. Le réveil sonne toujours, et
         on peut toujours appeler, y compris les urgences. Le mode reste actif
-        jusqu'à ce que tu le désactives.
+        jusqu'à ce que tu le désactives. Exception : téléphone branché, Proton
+        Drive garde internet pour synchroniser tes photos.
       </Text>
       <Requirement
         done={!!status.batteryExempt}
