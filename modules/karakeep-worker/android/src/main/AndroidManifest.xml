@@ -33,6 +33,9 @@
        pas les laisser passer. Voir KarakeepModeService.ON_POWER_APPS. -->
   <queries>
     <package android:name="me.proton.android.drive" />
+    <package android:name="com.github.catfriend1.syncthingfork" />
+    <package android:name="com.github.catfriend1.syncthingandroid" />
+    <package android:name="com.nutomic.syncthingandroid" />
   </queries>
 
   <!-- Le bouton des réglages rapides : la permission est demandée par Android

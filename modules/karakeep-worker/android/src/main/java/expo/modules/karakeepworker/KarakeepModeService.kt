@@ -212,6 +212,10 @@ class KarakeepModeService : VpnService() {
      */
     val ON_POWER_APPS = listOf(
       "me.proton.android.drive",
+      // Syncthing (export des idées vers le PC), selon la variante installée.
+      "com.github.catfriend1.syncthingfork",
+      "com.github.catfriend1.syncthingandroid",
+      "com.nutomic.syncthingandroid",
     )
 
     const val ACTION_STOP = "expo.modules.karakeepworker.STOP_KARAKEEP_MODE"

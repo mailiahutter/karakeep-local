@@ -92,7 +92,7 @@ savoir avant de choisir :
 - **Mode Karakeep et Proton Drive** : le mode coupe internet à toutes les
   applications sauf Karakeep. Exception depuis la 3.9 : téléphone branché,
   **Proton Drive** (`me.proton.android.drive`) garde internet pour
-  synchroniser les photos. Au branchement et au débranchement, le tunnel est
+  synchroniser les photos, et **Syncthing** aussi depuis la 3.9.1. Au branchement et au débranchement, le tunnel est
   reconstruit avec ou sans lui. La liste est dans
   `KarakeepModeService.ON_POWER_APPS` ; chaque paquet doit aussi figurer dans
   les `<queries>` du manifeste du module, sinon Android 11+ le cache.
